@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Contact Form — Stylish Validation</title>
+  <style>
+    @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css');
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #a1c4fd, #c2e9fb);
+      background-size: 400% 400%;
+      animation: gradientBG 12s ease infinite;
+    }
+
+    @keyframes gradientBG {
+      0% {background-position: 0% 50%;}
+      50% {background-position: 100% 50%;}
+      100% {background-position: 0% 50%;}
+    }
+
+    .sidebar {
+      width: 250px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 20px;
+      border-radius: 15px 0 0 15px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      overflow-y: auto;
+    }
+
+    .main-container {
+      flex: 1;
+      padding: 40px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      backdrop-filter: blur(10px);
+      animation: fadeIn 1.2s ease;
+      box-sizing: border-box;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(30px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    h1, h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .form-row { margin-bottom: 18px; position: relative; width: 100%; }
+    label { display: block; margin-bottom: 6px; font-weight: 600; color: #222; }
+
+    .input-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #6c63ff;
+      pointer-events: none;
+    }
+
+    input[type="text"], input[type="email"], textarea {
+      width: 100%;
+      padding: 12px 14px 12px 40px;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      font-size: 1rem;
+      transition: 0.3s;
+      box-sizing: border-box;
+    }
+    input:focus, textarea:focus { border-color: #6c63ff; outline: none; box-shadow: 0 0 8px rgba(108, 99, 255, 0.4); }
+    textarea { min-height: 120px; resize: vertical; padding-left: 14px; }
+
+    small.error { color: #e53e3e; display: block; margin-top: 6px; font-size: 0.9rem; visibility: hidden; }
+    small.error.visible { visibility: visible; }
+
+    #formMessage { margin-top: 15px; text-align: center; font-weight: 600; }
+    #formMessage.success { color: #2f855a; }
+    #formMessage.error { color: #e53e3e; }
+
+    button {
+      width: 100%;
+      background: linear-gradient(45deg, #6c63ff, #5a9cff);
+      color: white;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    button:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+
+    .message-item { background: #f7f7f7; padding: 10px 15px; border-radius: 8px; margin-bottom: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); position: relative; }
+    .message-item strong { color: #6c63ff; }
+    .message-item small { display: block; color: #555; margin-top: 4px; font-size: 0.85rem; }
+    .delete-btn { position: absolute; top: 10px; right: 10px; background: #e53e3e; color: white; border: none; border-radius: 50%; width: 22px; height: 22px; cursor: pointer; font-size: 0.8rem; line-height: 22px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>Saved Messages</h2>
+    <div id="messagesContainer"></div>
+  </div>
+  <div class="main-container">
+    <div class="container">
+      <h1>Contact Us</h1>
+      <form id="contactForm" novalidate>
+        <div class="form-row">
+          <label for="name">Name *</label>
+          <i class="fa fa-user input-icon"></i>
+          <input id="name" name="name" type="text" autocomplete="name" />
+          <small class="error" id="nameError"></small>
+        </div>
+        <div class="form-row">
+          <label for="email">Email *</label>
+          <i class="fa fa-envelope input-icon"></i>
+          <input id="email" name="email" type="email" autocomplete="email" />
+          <small class="error" id="emailError"></small>
+        </div>
+        <div class="form-row">
+          <label for="message">Message *</label>
+          <textarea id="message" name="message"></textarea>
+          <small class="error" id="messageError"></small>
+        </div>
+        <button type="submit" id="submitBtn"><i class="fa fa-paper-plane"></i> Send Message</button>
+        <div id="formMessage"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const form = document.getElementById('contactForm');
+      const nameInput = document.getElementById('name');
+      const emailInput = document.getElementById('email');
+      const messageInput = document.getElementById('message');
+
+      const nameError = document.getElementById('nameError');
+      const emailError = document.getElementById('emailError');
+      const messageError = document.getElementById('messageError');
+      const formMessage = document.getElementById('formMessage');
+      const messagesContainer = document.getElementById('messagesContainer');
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      function clearErrors() {
+        [nameError, emailError, messageError].forEach(el => {
+          el.textContent = '';
+          el.classList.remove('visible');
+        });
+        formMessage.textContent = '';
+        formMessage.className = '';
+      }
+
+      function showError(el, msg) {
+        el.textContent = msg;
+        el.classList.add('visible');
+      }
+
+      function renderMessages() {
+        const messages = JSON.parse(localStorage.getItem('messages') || '[]');
+        messagesContainer.innerHTML = '';
+        messages.forEach((msg, index) => {
+          const div = document.createElement('div');
+          div.classList.add('message-item');
+          div.innerHTML = `<strong>${msg.name} (${msg.email})</strong><small>${msg.message}</small><small>${new Date(msg.date).toLocaleString()}</small><button class='delete-btn' data-index='${index}'>×</button>`;
+          messagesContainer.appendChild(div);
+        });
+
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+          btn.addEventListener('click', function () {
+            const idx = this.getAttribute('data-index');
+            let messages = JSON.parse(localStorage.getItem('messages') || '[]');
+            messages.splice(idx, 1);
+            localStorage.setItem('messages', JSON.stringify(messages));
+            renderMessages();
+          });
+        });
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        clearErrors();
+
+        let valid = true;
+        const nameValue = nameInput.value.trim();
+        const emailValue = emailInput.value.trim();
+        const messageValue = messageInput.value.trim();
+
+        if (nameValue.length < 2) { showError(nameError, 'Please enter your name (min 2 characters).'); valid = false; }
+        if (!emailRegex.test(emailValue)) { showError(emailError, 'Please enter a valid email.'); valid = false; }
+        if (messageValue.length < 10) { showError(messageError, 'Message must be at least 10 characters.'); valid = false; }
+
+        if (!valid) { formMessage.textContent = 'Please fix the errors above.'; formMessage.classList.add('error'); return; }
+
+        let messages = JSON.parse(localStorage.getItem('messages') || '[]');
+        messages.push({ name: nameValue, email: emailValue, message: messageValue, date: new Date().toISOString() });
+        localStorage.setItem('messages', JSON.stringify(messages));
+
+        formMessage.textContent = '✅ Your message has been saved!'; formMessage.classList.add('success');
+        form.reset();
+        renderMessages();
+        setTimeout(() => { formMessage.textContent = ''; }, 4000);
+      });
+
+      renderMessages();
+    });
+  </script>
+</body>
+</html>
